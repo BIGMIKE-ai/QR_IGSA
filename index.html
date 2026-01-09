@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>QR-IGSA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- QR Scanner -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #020617;
+      --border: #334155;
+      --primary: #2563eb;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #020617, #020617);
+      color: var(--text);
+    }
+
+    header, footer {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      border-bottom: none;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    main {
+      padding: 24px;
+      max-width: 520px;
+      margin: auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+    }
+
+    h3 {
+      margin-bottom: 12px;
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    button {
+      width: 100%;
+      padding: 18px;
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .card {
+      background: linear-gradient(180deg, #020617, #020617);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .category {
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>QR-IGSA</h1>
+  <small>Sistema de Identificación Industrial</small>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="card">
+      <h2>Escanear Código QR</h2>
+      <p>Identifica componentes del sistema mediante clasificación por colores</p>
+      <button onclick="startScan()">Iniciar Escaneo</button>
+    </div>
+
+    <div class="card">
+      <h3>CATEGORÍAS DEL SISTEMA</h3>
+
+      <div class="category" style="background:#6b7280">INFRASTRUCTURE</div>
+      <div class="category" style="background:#dc2626">PROTECTION</div>
+      <div class="category" style="background:#2563eb">MAINTENANCE</div>
+      <div class="category" style="background:#eab308; color:#000">POWERTRAIN</div>
+      <div class="category" style="background:#16a34a">CONTROL</div>
+      <div class="category" style="background:#000000">SUPERVISION</div>
+    </div>
+  </div>
+
+  <!-- SCANNER -->
+  <div id="scanner" class="hidden">
+    <div id="reader"></div>
+    <button onclick="goHome()">Cancelar</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="hidden">
+    <div class="card">
+      <h2 id="resultTitle"></h2>
+      <p id="resultDescription"></p>
+      <button onclick="goHome()">Escanear otro</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  ● IGSA SISTEMA ACTIVO
+</footer>
+
+<script>
+  let qrScanner;
+
+  const categories = {
+    INFRASTRUCTURE: "Componentes estructurales o de soporte físico del sistema.",
+    PROTECTION: "Elementos de seguridad, protección eléctrica y monitoreo.",
+    MAINTENANCE: "Componentes reemplazables o sujetos a mantenimiento periódico.",
+    POWERTRAIN: "Elementos encargados de la generación y transformación de energía.",
+    CONTROL: "Sistemas de control, automatización y monitoreo lógico.",
+    SUPERVISION: "Sistemas de supervisión global y control principal."
+  };
+
+  function startScan() {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("scanner").classList.remove("hidden");
+
+    qrScanner = new Html5Qrcode("reader");
+    qrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 250 },
+      onScanSuccess
+    );
+  }
+
+  function onScanSuccess(text) {
+    qrScanner.stop();
+    showResult(text.toUpperCase());
+  }
+
+  function showResult(code) {
+    for (const key in categories) {
+      if (code.includes(key)) {
+        document.getElementById("resultTitle").innerText = key;
+        document.getElementById("resultDescription").innerText = categories[key];
+
+        document.getElementById("scanner").classList.add("hidden");
+        document.getElementById("result").classList.remove("hidden");
+        return;
+      }
+    }
+    alert("Categoría no reconocida");
+    goHome();
+  }
+
+  function goHome() {
+    document.getElementById("scanner").classList.add("hidden");
+    document.getElementById("result").classList.add("hidden");
+    document.getElementById("home").classList.remove("hidden");
+  }
+</script>
+
+</body>
+</html>
